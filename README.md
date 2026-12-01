@@ -11,7 +11,7 @@ A Power BI report for a small civil-engineering office. It tracks what was bille
 ## Business questions
 - How much was billed for the projects started in a given year, and how much of it has been collected? (cohort view)
 - How much cash came in during each month or year? (cash view)
-- Which clients and projects have open balances, and which clients have paid in advance?
+- Which clients and projects have open balances, which clients have paid in advance, and how much has been written off as uncollectible?
 - Which referrers bring the most work, and how is the work split between engineers and task categories?
 
 ## Report pages
@@ -20,7 +20,7 @@ A Power BI report for a small civil-engineering office. It tracks what was bille
 | ![Receivables](images/02_debts.png) | ![Projects](images/03_projects.png) | ![Referrers & Engineers](images/04_engineers.png) |
 
 1. **Overview:** KPIs; billed vs collected by project start year; monthly cash received; billing by task category.
-2. **Receivables:** open balances by client and project, and advance payments.
+2. **Receivables:** open balances by client and project, advance payments and write-offs.
 3. **Projects:** per-project financials, filterable by status and year.
 4. **Referrers & Engineers:** where the work comes from and who delivers it.
 
@@ -29,10 +29,11 @@ A Power BI report for a small civil-engineering office. It tracks what was bille
 
 Star schema with single-direction, one-to-many relationships:
 
-`Customer`, `Referrer` → `Project` → `Task`, `Payment`; `Employee`, `Category` → `Task`; `Date` → `Project[StartDate]`
+`Customer`, `Referrer` → `Project` → `Task`, `Payment`, `WriteOff`; `Employee`, `Category` → `Task`; `Date` → `Project[StartDate]`
 
 - **Task** holds what was billed: net amount, VAT, the 20% withholding tax, and the payable amount.
 - **Payment** holds what was actually received.
+- **WriteOff** holds balances written off as uncollectible (bad debt), with date and reason. A write-off is a separate transaction, so a partial write-off or a later reversal never alters the original charge or payment.
 - **Date** is a DAX calendar table, marked as the date table. Auto date/time is off.
 - `Payment[PaymentDate]` deliberately has **no relationship** to `Date`. Cash received in a period is computed with `TREATAS`, so the model keeps a single filter path from `Date` to `Payment`.
 
@@ -47,7 +48,8 @@ Star schema with single-direction, one-to-many relationships:
 ```DAX
 Χρεώσεις   = SUM ( Task[tblTaskTotalAfterTax] )          -- billed (payable)
 Εισπράξεις = SUM ( Payment[tblPaymentValue] )            -- collected
-Υπόλοιπο   = [Χρεώσεις] - [Εισπράξεις]
+Διαγραφές  = SUM ( WriteOff[tblWriteOffValue] )        -- written off
+Υπόλοιπο   = [Χρεώσεις] - [Εισπράξεις] - [Διαγραφές]
 
 -- Balances netted per customer, then split into receivables and advances
 Οφειλές      = SUMX ( VALUES ( Customer[tblCustomerID] ), MAX ( 0,  [Υπόλοιπο] ) )
@@ -65,4 +67,4 @@ CALCULATE ( [Εισπράξεις], REMOVEFILTERS ( 'Date' ),
 A custom theme and page backgrounds (navigation rail, panels, logo) designed as images, with transparent visuals laid on top and button-based page navigation.
 
 ## Tools
-MS Access (source system), Power BI Desktop, Power Query, DAX.
+MS Access (source system, including the write-off entry form and VBA), Power BI Desktop, Power Query, DAX.
