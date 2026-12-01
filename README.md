@@ -1,4 +1,9 @@
-<p align="center"><img src="images/logo_light.png" alt="Hephaestus Engineering Analytics" width="320"></p>
+<p align="center">
+  <picture>
+    <source media="(prefers-color-scheme: dark)" srcset="images/logo_dark.png">
+    <img src="images/logo_light.png" alt="Hephaestus Engineering Analytics" width="320">
+  </picture>
+</p>
 
 # Hephaestus – Engineering Office Billing Dashboard (Power BI)
 
@@ -58,6 +63,8 @@ Star schema with single-direction, one-to-many relationships:
 CALCULATE ( [Εισπράξεις], REMOVEFILTERS ( 'Date' ),
             TREATAS ( VALUES ( 'Date'[Date] ), Payment[tblPaymentDate] ) )
 ```
+
+![Εισπράξεις έτους measure](images/07_Year_Income.png)
 
 ## Design
 A custom theme and page backgrounds (navigation rail, panels, logo) designed as images, with transparent visuals laid on top and button-based page navigation.
