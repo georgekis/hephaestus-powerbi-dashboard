@@ -1,9 +1,4 @@
-<p align="center">
-  <picture>
-    <source media="(prefers-color-scheme: dark)" srcset="images/logo_dark.png">
-    <img src="images/logo_light.png" alt="Hephaestus Engineering Analytics" width="320">
-  </picture>
-</p>
+<p align="center"><img src="images/logo_banner.png" alt="Hephaestus Engineering Analytics" width="360"></p>
 
 # Hephaestus – Engineering Office Billing Dashboard (Power BI)
 
